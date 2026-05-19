@@ -21,14 +21,28 @@ class Node:
         self.next = None
 
 
+class HashTable:
+    def __init__(self):
+        self.data = {}
+
+    def put(self, name, contact):
+        self.data[name] = contact
+
+    def get(self, name):
+        return self.data.get(name)
+
+    def exists(self, name):
+        return name in self.data
+
+
 class ContactManager:
     def __init__(self, db_name=DB_NAME):
         self.conn = sqlite3.connect(db_name)
         # Doubly linked list pointers for forward/backward traversal.
         self.head = None
         self.tail = None
-        # Hash table: exact name -> Contact (same object as in list nodes).
-        self.contact_index = {}
+        # Hash table stored separately from the linked list.
+        self.hash_table = HashTable()
         self.init_db()
         self.load_contacts()
 
@@ -51,7 +65,7 @@ class ContactManager:
         ).fetchall()
         for name, phone in rows:
             contact = Contact(name, phone)
-            self.contact_index[contact.name] = contact
+            self.hash_table.put(contact.name, contact)
             self._append_node(contact)
 
     def _append_node(self, contact):
@@ -99,7 +113,7 @@ class ContactManager:
             print("Name and phone are required.")
             return
 
-        if name in self.contact_index:
+        if self.hash_table.exists(name):
             print("This name already exists.")
             return
 
@@ -111,7 +125,7 @@ class ContactManager:
                 (contact.name, contact.phone),
             )
             self.conn.commit()
-            self.contact_index[contact.name] = contact
+            self.hash_table.put(contact.name, contact)
             self._append_node(contact)
             print("Contact added.")
         except sqlite3.IntegrityError:
@@ -135,7 +149,7 @@ class ContactManager:
         name = input("Exact name: ").strip()
         self._show_hash(name)
         # O(1) average lookup through Python dict hash table.
-        contact = self.contact_index.get(name)
+        contact = self.hash_table.get(name)
         if contact:
             print(contact)
         else:

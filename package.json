@@ -1,0 +1,7 @@
+{
+  "name": "gmc-hash",
+  "version": "1.0.0",
+  "dependencies": {
+    "sql.js": "^1.13.0"
+  }
+}
